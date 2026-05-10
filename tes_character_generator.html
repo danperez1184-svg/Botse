@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TES: Betrayal of the Second Era — Generador de Personajes</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--color-bg:#ffffff;--color-bg-secondary:#f5f5f3;--color-text:#1a1a1a;--color-text-secondary:#666;--color-border:#e0e0db;--border-radius-md:8px;--border-radius-lg:12px}
+@media(prefers-color-scheme:dark){:root{--color-bg:#1a1a1a;--color-bg-secondary:#2a2a28;--color-text:#f0f0ec;--color-text-secondary:#aaa;--color-border:#3a3a38}}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--color-bg-secondary);color:var(--color-text);min-height:100vh;padding:1.5rem 1rem}
+#app{max-width:600px;margin:0 auto}
+.label{font-size:11px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.07em;margin-bottom:.5rem;display:block}
+.pill{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:500}
+.pill-amber{background:#FAEEDA;color:#633806}
+.pill-blue{background:#E6F1FB;color:#0C447C}
+.pill-red{background:#FCEBEB;color:#791F1F}
+.pill-green{background:#EAF3DE;color:#27500A}
+.pill-gray{background:#F1EFE8;color:#444441}
+.result-card{background:var(--color-bg);border:0.5px solid var(--color-border);border-radius:var(--border-radius-lg);padding:1.25rem;margin-bottom:.75rem;transition:opacity .3s}
+.big-name{font-size:22px;font-weight:500;color:var(--color-text);margin-bottom:4px}
+.sub{font-size:13px;color:var(--color-text-secondary)}
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:1rem 0}
+.stat-box{background:var(--color-bg-secondary);border-radius:var(--border-radius-md);padding:.6rem;text-align:center}
+.stat-lbl{font-size:10px;color:var(--color-text-secondary);margin-bottom:3px}
+.stat-num{font-size:20px;font-weight:500}
+.s-hp{color:#A32D2D}.s-st{color:#3B6D11}.s-mg{color:#185FA5}.s-cb{color:#854F0B}
+.divider{border:none;border-top:0.5px solid var(--color-border);margin:.75rem 0}
+.class-block{border-radius:var(--border-radius-md);padding:.75rem 1rem;margin-top:.5rem;background:var(--color-bg-secondary);border-left:3px solid #ccc}
+.class-name{font-size:15px;font-weight:500;margin-bottom:3px}
+.class-desc{font-size:12px;color:var(--color-text-secondary);line-height:1.5}
+.skill-list{display:flex;flex-wrap:wrap;gap:5px;margin-top:.5rem}
+.roll-btn{width:100%;padding:13px;border-radius:var(--border-radius-lg);border:0.5px solid #BA7517;background:#FAEEDA;color:#633806;font-size:15px;font-weight:500;cursor:pointer;font-family:inherit;margin-bottom:1rem}
+.roll-btn:hover{background:#FAC775}
+.lock-btn{background:transparent;border:0.5px solid var(--color-border);border-radius:var(--border-radius-md);padding:3px 10px;font-size:11px;cursor:pointer;font-family:inherit;color:var(--color-text-secondary)}
+.lock-btn.locked{border-color:#BA7517;color:#854F0B;background:#FAEEDA}
+.row-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:.4rem}
+.history-item{font-size:12px;color:var(--color-text-secondary);padding:6px 0;border-bottom:0.5px solid var(--color-border);display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.history-item:last-child{border-bottom:none}
+.tip-box{background:var(--color-bg-secondary);border-radius:var(--border-radius-md);padding:.6rem .75rem;font-size:12px;color:var(--color-text-secondary);margin-top:.75rem;line-height:1.5}
+.header-strip{background:#FAEEDA;border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:1rem;border:0.5px solid #FAC775}
+.fade-in{animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<div class="header-strip">
+  <div style="font-size:11px;font-weight:500;color:#854F0B;letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px">The Elder Scrolls</div>
+  <div style="font-size:20px;font-weight:500;color:#412402">Betrayal of the Second Era</div>
+  <div style="font-size:13px;color:#633806;margin-top:2px">Generador aleatorio de aventureros</div>
+</div>
+
+<div class="result-card" id="main-card" style="border:1px solid #FAC775">
+  <div style="font-size:11px;font-weight:500;color:#854F0B;letter-spacing:.07em;text-transform:uppercase;margin-bottom:4px">Aventurero</div>
+  <div class="big-name" id="res-name">—</div>
+  <div class="sub" id="res-sub">Pulsa el botón para generar tu aventurero</div>
+
+  <div class="stat-row" id="res-stats">
+    <div class="stat-box"><div class="stat-lbl">Salud</div><div class="stat-num s-hp">—</div></div>
+    <div class="stat-box"><div class="stat-lbl">Vigor</div><div class="stat-num s-st">—</div></div>
+    <div class="stat-box"><div class="stat-lbl">Magia</div><div class="stat-num s-mg">—</div></div>
+    <div class="stat-box"><div class="stat-lbl">Combate</div><div class="stat-num s-cb">—</div></div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="row-header">
+    <span class="label" style="margin:0">Raza</span>
+    <button class="lock-btn" id="lock-race" onclick="toggleLock('race')">Fijar</button>
+  </div>
+  <div id="res-race-area"><span id="res-race-badge">—</span></div>
+
+  <hr class="divider">
+
+  <div class="row-header">
+    <span class="label" style="margin:0">Clase</span>
+    <button class="lock-btn" id="lock-class" onclick="toggleLock('class')">Fijar</button>
+  </div>
+  <div class="class-block" id="res-class-block">
+    <div class="class-name" id="res-class">—</div>
+    <div class="class-desc" id="res-class-desc">La clase determina tus habilidades únicas durante la campaña.</div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="row-header">
+    <span class="label" style="margin:0">Línea de habilidad inicial</span>
+    <button class="lock-btn" id="lock-skill" onclick="toggleLock('skill')">Fijar</button>
+  </div>
+  <div class="skill-list" id="res-skill"><span style="font-size:13px;color:var(--color-text-secondary)">—</span></div>
+
+  <div class="tip-box" id="res-tip">Genera un personaje para ver los consejos de combinación.</div>
+</div>
+
+<button class="roll-btn" onclick="roll()">🎲 Generar aventurero aleatorio</button>
+
+<div style="background:var(--color-bg);border:0.5px solid var(--color-border);border-radius:var(--border-radius-lg);padding:.75rem 1rem">
+  <span class="label">Historial (últimos 5)</span>
+  <div id="history-list">
+    <div style="font-size:12px;color:var(--color-text-secondary);padding:.4rem 0">Aún no hay personajes generados.</div>
+  </div>
+</div>
+
+<div style="margin-top:1.25rem;background:var(--color-bg);border:0.5px solid var(--color-border);border-radius:var(--border-radius-lg);padding:1rem 1.25rem">
+  <span class="label">Referencia rápida — las 15 clases</span>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:.5rem">
+    <div>
+      <div style="font-size:11px;font-weight:500;color:#791F1F;margin-bottom:6px">⚔️ Guerrero</div>
+      <div style="font-size:12px;color:var(--color-text-secondary);line-height:1.8">Caballero Dragón<br>Templario<br>Bárbaro<br>Cruzado<br>Battlemage</div>
+    </div>
+    <div>
+      <div style="font-size:11px;font-weight:500;color:#854F0B;margin-bottom:6px">🗝️ Ladrón</div>
+      <div style="font-size:12px;color:var(--color-text-secondary);line-height:1.8">Hoja de la Noche<br>Guardabosques<br>Arquero<br>Asesino<br>Espada Mágica</div>
+    </div>
+    <div>
+      <div style="font-size:11px;font-weight:500;color:#0C447C;margin-bottom:6px">✨ Mago</div>
+      <div style="font-size:12px;color:var(--color-text-secondary);line-height:1.8">Hechicero<br>Nigromante<br>Templario Mago<br>Monje<br>Ermitaño</div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+const RACES={
+  Altmer:{label:'Altmer (Alto Elfo)',hp:4,st:2,mg:4,cb:1,tip:'Magia elevada. Ideal para hechicero o nigromante. Combina bien con líneas de Destrucción o Conjuración.'},
+  Argonian:{label:'Argonian (Lacértido)',hp:5,st:3,mg:2,cb:1,tip:'Resistencia natural y HP alto. Bueno para roles de apoyo y curación con Restauración.'},
+  Bosmer:{label:'Bosmer (Elfo del Bosque)',hp:4,st:2,mg:1,cb:2,tip:'Preciso y ágil. Sinergiza muy bien con el Arco y el Asesino.'},
+  Breton:{label:'Breton',hp:4,st:2,mg:3,cb:1,tip:'Resistencia mágica destacada. Versatil en magia. Funciona bien como Hechicero o Templario Mago.'},
+  Dunmer:{label:'Dunmer (Elfo Oscuro)',hp:4,st:2,mg:3,cb:2,tip:'Equilibrio entre magia y combate. Muy flexible — prueba con Battlemage o Espada Mágica.'},
+  Imperial:{label:'Imperial',hp:5,st:3,mg:2,cb:2,tip:'Estadísticas equilibradas. Funciona con cualquier clase del juego. El mejor punto de partida.'},
+  Khajiit:{label:'Khajiit',hp:4,st:3,mg:2,cb:2,tip:'Ágil y furtivo. Perfecto para el Asesino, Hoja de la Noche o Arquero.'},
+  Nord:{label:'Nord',hp:5,st:3,mg:1,cb:3,tip:'El guerrero nato de Tamriel. Máximo daño con Caballero Dragón o Bárbaro.'},
+  Orc:{label:'Orc',hp:5,st:3,mg:1,cb:2,tip:'Tanque resistente. Gran capacidad de absorción de daño. Ideal como Cruzado o Templario.'},
+  Redguard:{label:'Redguard',hp:5,st:3,mg:1,cb:3,tip:'Maestro del acero. Alto daño y supervivencia física. Combina con Dos Manos o Espada y Escudo.'}
+};
+
+const CLASSES={
+  Warrior:[
+    {name:'Caballero Dragón',en:'Dragonknight',desc:'Combatiente de fuego y tierra. Usa poder elemental para aniquilar enemigos en el cuerpo a cuerpo. Alta tenacidad y resistencia.'},
+    {name:'Templario',en:'Templar',desc:'Guerrero sagrado con poder de restauración. Equilibra daño y curación en el campo de batalla. Muy sólido en solitario.'},
+    {name:'Bárbaro',en:'Barbarian',desc:'Luchador brutal y directo. Potencia pura con armas de dos manos y resistencia física brutal. Daño al frente.'},
+    {name:'Cruzado',en:'Crusader',desc:'Paladín acorazado con poderes divinos. Protege mientras castiga. Sinergia excelente con armadura pesada.'},
+    {name:'Battlemage',en:'Battlemage',desc:'Mago-guerrero que fusiona el combate físico con magia elemental. Daño mixto devastador y muy versátil.'}
+  ],
+  Thief:[
+    {name:'Hoja de la Noche',en:'Nightblade',desc:'Maestro de las sombras y el sigilo. Golpea desde la oscuridad antes de que el enemigo reaccione. Golpes críticos letales.'},
+    {name:'Guardabosques',en:'Warden',desc:'Conexión con la naturaleza y los animales. Versatil con habilidades de supervivencia, curación y apoyo al grupo.'},
+    {name:'Arquero',en:'Archer',desc:'Especialista en combate a distancia. Precisión mortal desde lejos. La línea de Arco es una de las más consistentes del juego.'},
+    {name:'Asesino',en:'Assassin',desc:'Elimina objetivos con golpes letales y venenos. Máximo daño por crítico desde el sigilo. Alta recompensa, alto riesgo.'},
+    {name:'Espada Mágica',en:'Spellblade',desc:'Combina espada y hechizos en un único flujo de combate. Alta versatilidad ofensiva. Buena opción para Dunmer o Breton.'}
+  ],
+  Mage:[
+    {name:'Hechicero',en:'Sorcerer',desc:'Domina la invocación daédrica y la magia de tormenta. Controla el campo de batalla con poder arcano puro y criaturas invocadas.'},
+    {name:'Nigromante',en:'Necromancer',desc:'Levanta los muertos y manipula la muerte. Ejércitos de no-muertos al servicio del aventurero. Ideal para el Altmer.'},
+    {name:'Templario Mago',en:'Templar (Mage)',desc:'Variante mágica del templario. Irradia luz divina y hechizos de restauración masivos para apoyar y dañar a la vez.'},
+    {name:'Monje',en:'Monk',desc:'Disciplina interior y poder mental. Equilibra cuerpo y mente para lograr hazañas imposibles. Cooldown bajo y flexible.'},
+    {name:'Ermitaño',en:'Heremit',desc:'Domina la magia de restauración y la protección. Sostiene a todo el grupo en los momentos más críticos. Imprescindible en campaña.'}
+  ]
+};
+
+const SKILLS=[
+  {name:'Espada y Escudo',cons:'Warrior',color:'pill-red'},
+  {name:'Dos Manos',cons:'Warrior',color:'pill-red'},
+  {name:'Armadura Pesada',cons:'Warrior',color:'pill-red'},
+  {name:'Arco',cons:'Thief',color:'pill-amber'},
+  {name:'Acrobacia',cons:'Thief',color:'pill-amber'},
+  {name:'Armadura Ligera',cons:'Thief',color:'pill-amber'},
+  {name:'Sigilo',cons:'Thief',color:'pill-amber'},
+  {name:'Destrucción',cons:'Mage',color:'pill-blue'},
+  {name:'Restauración',cons:'Mage',color:'pill-blue'},
+  {name:'Conjuración Daédrica',cons:'Mage',color:'pill-blue'},
+  {name:'Combate',cons:'all',color:'pill-gray'}
+];
+
+const FIRST=['Aela','Bjarni','Cassia','Dravyn','Erevan','Faelyn','Galendra','Hadvar','Ilara','Jenassa','Kharas','Lydia','Myrna','Njord','Odalys','Rileva','Serana','Torsten','Uriel','Valia','Wulfgar','Xelaras','Ysolda','Zaria','Alvor','Brynn','Calen','Drelas','Elara','Farkas'];
+const LAST=['Stormborn','Ironblade','Ashmore','Valtis','Dunwhey','Coldfire','Emberveil','Moonwhisper','Silverwind','Darkwater','Stoneheart','Ravenmoor','Ashfall','Gloomtide','Swiftblade','Blackthorn','Ironforge','Dawnbreaker','Shadowmere','Frostwind','Grimm','Dustwalker','Bonechill','Embersong','Steelhart'];
+
+const CONS_L={Warrior:'Guerrero',Thief:'Ladrón',Mage:'Mago',all:'Universal'};
+const CONS_C={Warrior:'pill-red',Thief:'pill-amber',Mage:'pill-blue',all:'pill-gray'};
+const CONS_HEX={Warrior:'#E24B4A',Thief:'#BA7517',Mage:'#185FA5'};
+
+let locks={race:false,class:false,skill:false};
+let current={};
+let history=[];
+
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)];}
+
+function roll(){
+  const raceKey=locks.race&&current.race?current.race:pick(Object.keys(RACES));
+  const consKey=pick(['Warrior','Thief','Mage']);
+  const cls=locks.class&&current.cls?current.cls:pick(CLASSES[consKey]);
+  const skill=locks.skill&&current.skill?current.skill:pick(SKILLS);
+  const name=pick(FIRST)+' '+pick(LAST);
+  current={race:raceKey,cls,skill,cons:consKey,name};
+  const r=RACES[raceKey];
+
+  document.getElementById('res-name').textContent=name;
+  document.getElementById('res-sub').textContent=r.label;
+  document.getElementById('res-stats').innerHTML=`
+    <div class="stat-box"><div class="stat-lbl">Salud</div><div class="stat-num s-hp">${r.hp}</div></div>
+    <div class="stat-box"><div class="stat-lbl">Vigor</div><div class="stat-num s-st">${r.st}</div></div>
+    <div class="stat-box"><div class="stat-lbl">Magia</div><div class="stat-num s-mg">${r.mg}</div></div>
+    <div class="stat-box"><div class="stat-lbl">Combate</div><div class="stat-num s-cb">${r.cb}</div></div>`;
+
+  document.getElementById('res-race-area').innerHTML=
+    `<span class="pill pill-amber">${r.label}</span> <span class="pill ${CONS_C[consKey]}" style="margin-left:4px">Constelación: ${CONS_L[consKey]}</span>`;
+
+  document.getElementById('res-class').textContent=cls.name+' ('+cls.en+')';
+  document.getElementById('res-class-desc').textContent=cls.desc;
+  document.getElementById('res-class-block').style.borderLeftColor=CONS_HEX[consKey];
+
+  document.getElementById('res-skill').innerHTML=
+    `<span class="pill ${skill.color}">${skill.name}</span> <span class="pill ${CONS_C[skill.cons]}">${CONS_L[skill.cons]}</span>`;
+
+  document.getElementById('res-tip').textContent='💡 '+r.tip;
+
+  const card=document.getElementById('main-card');
+  card.classList.remove('fade-in');
+  void card.offsetWidth;
+  card.classList.add('fade-in');
+
+  history.unshift({name,race:r.label,cls:cls.name,skill:skill.name});
+  if(history.length>5) history.pop();
+  renderHistory();
+}
+
+function toggleLock(key){
+  locks[key]=!locks[key];
+  const btn=document.getElementById('lock-'+key);
+  btn.classList.toggle('locked',locks[key]);
+  btn.textContent=locks[key]?'🔒 Fijado':'Fijar';
+}
+
+function renderHistory(){
+  const el=document.getElementById('history-list');
+  if(!history.length){el.innerHTML='<div style="font-size:12px;color:var(--color-text-secondary);padding:.4rem 0">Aún no hay personajes generados.</div>';return;}
+  el.innerHTML=history.map(h=>`
+    <div class="history-item">
+      <span><strong style="font-weight:500">${h.name}</strong> — ${h.race}</span>
+      <span style="white-space:nowrap">${h.cls} · ${h.skill}</span>
+    </div>`).join('');
+}
+</script>
+</body>
+</html>
